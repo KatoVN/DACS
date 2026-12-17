@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "^(?!chat\.php$).+">
+    Require all denied
+</FilesMatch>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="Ảnh món ăn minh họa FoodieAI">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1e6"/><stop offset="1" stop-color="#ffe0c2"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" rx="32" fill="url(#bg)"/>
+  <circle cx="400" cy="285" r="150" fill="#fff" opacity=".88"/>
+  <circle cx="400" cy="285" r="112" fill="#f8d7b8"/>
+  <circle cx="400" cy="285" r="91" fill="#fff7ed"/>
+  <path d="M330 285c25-52 113-69 151-12 30 45-5 91-53 91-41 0-67-24-98-79Z" fill="#f97316" opacity=".85"/>
+  <circle cx="360" cy="250" r="13" fill="#65a30d"/><circle cx="450" cy="324" r="11" fill="#65a30d"/>
+  <text x="400" y="500" text-anchor="middle" fill="#9a3412" font-family="Arial,sans-serif" font-size="27" font-weight="700">FOODIEAI</text>
+  <text x="400" y="535" text-anchor="middle" fill="#9a3412" font-family="Arial,sans-serif" font-size="16">Food image placeholder</text>
+</svg>

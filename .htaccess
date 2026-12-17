@@ -1,0 +1,6 @@
+Options -Indexes
+
+# Chan truy cap truc tiep vao cac file cau hinh va tai lieu noi bo.
+<FilesMatch "^(\.env|\.gitignore|.*\.(sql|md|puml))$">
+    Require all denied
+</FilesMatch>
