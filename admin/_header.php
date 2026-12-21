@@ -32,7 +32,7 @@ $adminMenu = [
 <body class="admin-body">
 <div class="admin-shell">
     <aside class="admin-sidebar" id="adminSidebar">
-        <a class="admin-brand" href="<?= e(url('admin/index.php')) ?>"><span class="admin-brand-mark"><i class="bi bi-egg-fried"></i></span><span><strong>foodie<span>ai</span></strong><small>ADMIN CONSOLE</small></span></a>
+        <a class="admin-brand" href="<?= e(url('admin/index.php')) ?>"><strong>foodie<span>ai</span></strong><small>ADMIN CONSOLE</small></span></a>
         <div class="sidebar-caption">WORKSPACE</div>
         <nav class="admin-nav" aria-label="Điều hướng quản trị">
             <?php foreach ($adminMenu as $key => $item): ?>

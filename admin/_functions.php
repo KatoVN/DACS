@@ -16,14 +16,31 @@ function admin_require_post(): void
 function admin_slugify(string $value): string
 {
     $value = trim($value);
-    $converted = function_exists('iconv') ? iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $value) : false;
-    if ($converted !== false) {
-        $value = $converted;
+    if (class_exists('Normalizer')) {
+        $normalized = Normalizer::normalize($value, Normalizer::FORM_C);
+        if (is_string($normalized)) {
+            $value = $normalized;
+        }
     }
+
+    $map = [
+        'a' => '/[àáạảãâầấậẩẫăằắặẳẵÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴ]/u',
+        'e' => '/[èéẹẻẽêềếệểễÈÉẸẺẼÊỀẾỆỂỄ]/u',
+        'i' => '/[ìíịỉĩÌÍỊỈĨ]/u',
+        'o' => '/[òóọỏõôồốộổỗơờớợởỡÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠ]/u',
+        'u' => '/[ùúụủũưừứựửữÙÚỤỦŨƯỪỨỰỬỮ]/u',
+        'y' => '/[ỳýỵỷỹỲÝỴỶỸ]/u',
+        'd' => '/[đĐ]/u',
+    ];
+    foreach ($map as $replacement => $pattern) {
+        $value = (string) preg_replace($pattern, $replacement, $value);
+    }
+
     $value = strtolower($value);
-    $value = preg_replace('/[^a-z0-9]+/', '-', $value) ?? '';
+    $value = (string) preg_replace('/[^a-z0-9]+/', '-', $value);
     $value = trim($value, '-');
-    return $value !== '' ? $value : 'food-' . bin2hex(random_bytes(3));
+
+    return $value !== '' ? $value : 'item';
 }
 
 function admin_unique_slug(PDO $pdo, string $table, string $name, ?int $excludeId = null): string

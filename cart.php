@@ -69,9 +69,9 @@ $activePage = 'cart';
                 <aside class="cart-summary-panel">
                     <span class="section-eyebrow">ORDER SUMMARY</span><h2>Tóm tắt đơn hàng</h2>
                     <div class="summary-line"><span>Tạm tính (<?= number_format($quantityTotal) ?> món)</span><strong><?= e(format_vnd($subtotal)) ?></strong></div>
-                    <div class="summary-line"><span>Phí giao hàng</span><strong class="summary-free">Tính sau</strong></div>
+                    <div class="summary-line"><span>Phí giao hàng</span><strong class="summary-free">Miễn phí</strong></div>
                     <div class="summary-total"><span>Tổng tạm tính</span><strong><?= e(format_vnd($subtotal)) ?></strong></div>
-                    <p class="summary-hint"><i class="bi bi-shield-check"></i> Tổng tiền sẽ được xác nhận ở bước đặt hàng. Giá được lấy trực tiếp từ thực đơn.</p>
+                    <p class="summary-hint"><i class="bi bi-truck"></i> Miễn phí giao hàng cho mọi đơn đặt món. Giá được lấy trực tiếp từ thực đơn.</p>
                     <?php $hasUnavailable = count(array_filter($items, static fn ($item) => !(bool) $item['can_checkout'])) > 0; ?>
                     <a class="btn btn-foodie btn-foodie-lg w-100 <?= $hasUnavailable ? 'disabled' : '' ?>" href="<?= e(url('checkout.php')) ?>" <?= $hasUnavailable ? 'aria-disabled="true" onclick="return false;"' : '' ?>>Tiến hành đặt hàng <i class="bi bi-arrow-right ms-2"></i></a>
                     <?php if (!is_logged_in()): ?><p class="cart-login-note">Bạn có thể thêm món trước khi đăng nhập. Hãy đăng nhập khi tiến hành đặt hàng.</p><?php endif; ?>

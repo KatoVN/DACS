@@ -13,10 +13,10 @@ if ($headerUser === null) {
     }
 }
 ?>
-<div class="announcement-bar"><div class="container site-container announcement-inner"><span><i class="bi bi-stars"></i> Chọn món thông minh hơn cùng FoodieAI</span><span class="announcement-right">Ngon miệng mỗi ngày <span aria-hidden="true">✦</span></span></div></div>
+
 <header class="site-header">
     <nav class="navbar navbar-expand-lg container site-container" aria-label="Điều hướng chính">
-        <a class="navbar-brand foodie-brand" href="<?= e(url()) ?>" aria-label="FoodieAI - Trang chủ"><span class="brand-symbol"><i class="bi bi-egg-fried"></i></span><span class="brand-copy"><strong>foodie<span>ai</span></strong><small>Ăn ngon, chọn thông minh</small></span></a>
+        <a class="navbar-brand foodie-brand" href="<?= e(url()) ?>" aria-label="FoodieAI - Trang chủ"><span class="brand-copy"><strong>foodie<span>ai</span></strong><small>Ăn ngon, chọn thông minh</small></span></a>
         <button class="navbar-toggler site-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#foodieNavbar" aria-controls="foodieNavbar" aria-expanded="false" aria-label="Mở menu"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="foodieNavbar">
             <ul class="navbar-nav mx-auto site-nav-links">

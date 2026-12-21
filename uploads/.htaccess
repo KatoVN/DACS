@@ -1,0 +1,23 @@
+Options -Indexes
+
+# Tắt thực thi PHP nếu server chạy mod_php
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+
+# Gỡ handler thực thi script trên mọi loại file trong uploads
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .cgi .pl .py .sh
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+
+# Chỉ cho phép truy cập các định dạng ảnh hợp lệ mà admin/_functions.php chấp nhận
+<FilesMatch "^(?i).*\.(jpe?g|png|webp|gif)$">
+    Require all granted
+</FilesMatch>
+
+# Chặn toàn bộ các file còn lại (bao gồm .php, .phtml, .htaccess, ...)
+<FilesMatch "^(?i)(?!.*\.(jpe?g|png|webp|gif)$).+$">
+    Require all denied
+</FilesMatch>

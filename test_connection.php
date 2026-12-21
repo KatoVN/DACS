@@ -5,7 +5,9 @@ require_once __DIR__ . '/includes/bootstrap.php';
 
 $remoteAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
 $isLoopbackRequest = in_array($remoteAddress, ['127.0.0.1', '::1'], true);
-if (APP_ENV !== 'local' || !$isLoopbackRequest) {
+$isAdminUser = function_exists('current_user') && ((current_user()['role'] ?? '') === 'admin');
+
+if (APP_ENV !== 'local' || !$isLoopbackRequest || (!APP_DEBUG && !$isAdminUser)) {
     http_response_code(404);
     exit('Not Found');
 }

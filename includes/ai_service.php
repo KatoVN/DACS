@@ -326,7 +326,13 @@ function foodieai_chat_call_openai(array $history, array $catalog, array $sugges
         throw new RuntimeException('AI_API_KEY hoặc PHP cURL chưa được cấu hình.');
     }
 
-    $input = [];
+    $messages = [
+        [
+            'role' => 'system',
+            'content' => foodieai_chat_ai_instructions($catalog, $suggestions, $preferences),
+        ],
+    ];
+
     foreach (array_slice($history, -12) as $message) {
         $sender = (string) ($message['sender'] ?? 'user');
         if (!in_array($sender, ['user', 'assistant'], true)) {
@@ -336,22 +342,20 @@ function foodieai_chat_call_openai(array $history, array $catalog, array $sugges
         if ($content === '') {
             continue;
         }
-        $input[] = [
+        $messages[] = [
             'role' => $sender,
             'content' => $content,
         ];
     }
 
-    if ($input === []) {
+    if (count($messages) <= 1) {
         throw new RuntimeException('Không có nội dung hội thoại để gửi AI.');
     }
 
     $payload = [
         'model' => AI_MODEL,
-        'instructions' => foodieai_chat_ai_instructions($catalog, $suggestions, $preferences),
-        'input' => $input,
-        'max_output_tokens' => 500,
-        'store' => false,
+        'messages' => $messages,
+        'max_tokens' => 500,
     ];
 
     $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -359,7 +363,7 @@ function foodieai_chat_call_openai(array $history, array $catalog, array $sugges
         throw new RuntimeException('Không thể chuẩn bị dữ liệu gửi AI.');
     }
 
-    $endpoint = AI_BASE_URL . '/responses';
+    $endpoint = AI_BASE_URL . '/chat/completions';
     $curl = curl_init($endpoint);
     if ($curl === false) {
         throw new RuntimeException('Không thể khởi tạo kết nối AI.');
@@ -371,6 +375,8 @@ function foodieai_chat_call_openai(array $history, array $catalog, array $sugges
         CURLOPT_HTTPHEADER => [
             'Content-Type: application/json',
             'Authorization: Bearer ' . AI_API_KEY,
+            'HTTP-Referer: http://localhost' . APP_BASE_URL,
+            'X-Title: ' . APP_NAME,
         ],
         CURLOPT_POSTFIELDS => $json,
         CURLOPT_CONNECTTIMEOUT => 10,
@@ -396,19 +402,7 @@ function foodieai_chat_call_openai(array $history, array $catalog, array $sugges
         throw new RuntimeException('AI API trả về HTTP ' . $httpCode . ($apiMessage !== '' ? ': ' . foodieai_chat_substr($apiMessage, 0, 350) : '.'));
     }
 
-    $text = '';
-    foreach (($decoded['output'] ?? []) as $item) {
-        if (($item['type'] ?? '') !== 'message') {
-            continue;
-        }
-        foreach (($item['content'] ?? []) as $content) {
-            if (($content['type'] ?? '') === 'output_text' && is_string($content['text'] ?? null)) {
-                $text .= $content['text'];
-            }
-        }
-    }
-
-    $text = trim($text);
+    $text = trim((string) ($decoded['choices'][0]['message']['content'] ?? ''));
     if ($text === '') {
         throw new RuntimeException('AI API không trả về nội dung văn bản.');
     }
@@ -434,6 +428,6 @@ function foodieai_chat_fallback_reply(string $message, array $suggestions, ?int 
         $lines[] = '• ' . $food['name'] . ' – ' . format_vnd($food['price']) . ' (' . $food['category_name'] . ')';
     }
 
-    return $intro . 'Dựa trên yêu cầu của bạn, bạn có thể tham khảo:\n' . implode("\n", $lines)
+    return $intro . "Dựa trên yêu cầu của bạn, bạn có thể tham khảo:\n" . implode("\n", $lines)
         . "\n\nCác món và mức giá trên được lấy trực tiếp từ thực đơn hiện tại. Bạn có thể mở thẻ món để xem chi tiết hoặc thêm vào giỏ hàng.";
 }

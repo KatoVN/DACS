@@ -206,7 +206,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         throw new RuntimeException('Thao tác không hợp lệ.');
     } catch (Throwable $exception) {
         error_log('[FoodieAI admin coupons] ' . $exception->getMessage());
-        $error = (string) $exception->getMessage();
+        $error = (APP_DEBUG || $exception instanceof RuntimeException)
+    ? (string) $exception->getMessage()
+    : 'Không thể xử lý mã giảm giá. Vui lòng thử lại sau.';
         if ($action === 'save') {
             $form = [
                 'id' => $id,
@@ -259,7 +261,7 @@ require __DIR__ . '/_header.php';
                 <div class="admin-field"><label for="discountType">Hình thức giảm *</label><select class="admin-select" id="discountType" name="discount_type"><option value="percent" <?= $form['discount_type'] === 'percent' ? 'selected' : '' ?>>Theo phần trăm (%)</option><option value="fixed" <?= $form['discount_type'] === 'fixed' ? 'selected' : '' ?>>Theo số tiền (đ)</option></select></div>
                 <div class="admin-field"><label for="discountValue">Giá trị giảm *</label><input class="admin-input" id="discountValue" type="number" name="discount_value" min="0.01" step="0.01" required value="<?= e($form['discount_value']) ?>"></div>
                 <div class="admin-field"><label for="minOrderAmount">Đơn hàng tối thiểu (đ)</label><input class="admin-input" id="minOrderAmount" type="number" name="min_order_amount" min="0" step="1000" value="<?= e($form['min_order_amount']) ?>"></div>
-                <div class="admin-field"><label for="maxDiscountAmount">Giảm tối đa (đ, tùy chọn)</label><input class="admin-input" id="maxDiscountAmount" type="number" name="max_discount_amount" min="0.01" step="1000" value="<?= e($form['max_discount_amount']) ?>"><span class="hint">Chỉ áp dụng khi chọn giảm theo phần trăm.</span></div>
+                <div class="admin-field"><label for="maxDiscountAmount">Giảm tối đa (đ, tùy chọn)</label><input class="admin-input" id="maxDiscountAmount" type="number" name="max_discount_amount" min="1" step="1" value="<?= e($form['max_discount_amount']) ?>"><span class="hint">Chỉ áp dụng khi chọn giảm theo phần trăm.</span></div>
                 <div class="admin-field"><label for="usageLimit">Giới hạn lượt sử dụng</label><input class="admin-input" id="usageLimit" type="number" name="usage_limit" min="1" step="1" value="<?= e($form['usage_limit']) ?>" placeholder="Để trống nếu không giới hạn"></div>
                 <div class="admin-field"><label for="couponStatus">Trạng thái</label><select class="admin-select" id="couponStatus" name="status"><option value="active" <?= $form['status'] === 'active' ? 'selected' : '' ?>>Đang hoạt động</option><option value="inactive" <?= $form['status'] === 'inactive' ? 'selected' : '' ?>>Tạm ngưng</option></select></div>
                 <div class="admin-field"><label for="startsAt">Bắt đầu từ</label><input class="admin-input" id="startsAt" type="datetime-local" name="starts_at" value="<?= e($form['starts_at']) ?>"></div>

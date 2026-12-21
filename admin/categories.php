@@ -61,7 +61,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         throw new RuntimeException('Thao tác không hợp lệ.');
     } catch (Throwable $exception) {
         error_log('[FoodieAI admin categories] '.$exception->getMessage());
-        $error = $exception->getMessage();
+        $error = (APP_DEBUG || $exception instanceof RuntimeException)
+    ? $exception->getMessage()
+    : 'Không thể xử lý yêu cầu danh mục. Vui lòng thử lại sau.';
         if ($action === 'save') $form = ['id'=>$id,'name'=>$_POST['name']??'','image'=>$_POST['image']??'','status'=>$_POST['status']??'active'];
     }
 }

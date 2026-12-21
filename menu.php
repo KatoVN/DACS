@@ -95,7 +95,7 @@ $paginationQuery = array_filter($paginationQuery, static fn ($value) => $value !
     <section class="menu-content-section">
         <div class="container site-container">
             <?php if (!$databaseReady): ?>
-                <div class="database-alert mb-4"><i class="bi bi-info-circle-fill"></i><div><strong>Chưa tải được thực đơn</strong><span><?= e($databaseNotice) ?> Hãy kiểm tra file <code>.env</code> và import dữ liệu mẫu.</span></div><a href="<?= e(url('test_connection.php')) ?>">Kiểm tra</a></div>
+                <div class="database-alert mb-4"><i class="bi bi-info-circle-fill"></i><div><strong>Chưa tải được thực đơn</strong><span><?= e($databaseNotice) ?></span></div><?php if (APP_ENV === 'local' && APP_DEBUG): ?><a href="<?= e(url('test_connection.php')) ?>">Kiểm tra</a><?php endif; ?></div>
             <?php endif; ?>
 
             <form class="menu-filter-panel" action="<?= e(url('menu.php')) ?>" method="get">

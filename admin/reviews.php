@@ -13,7 +13,15 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $stmt->execute(['id'=>(int)$reviewId]);
         if($stmt->rowCount()===0)throw new RuntimeException('Không tìm thấy đánh giá.');
         set_flash('success','Đã cập nhật trạng thái đánh giá.');
-    }catch(Throwable $exception){error_log('[FoodieAI admin reviews] '.$exception->getMessage());set_flash('danger',$exception->getMessage());}
+    }catch (Throwable $exception) {
+    error_log('[FoodieAI admin reviews] ' . $exception->getMessage());
+    set_flash(
+        'danger',
+        (APP_DEBUG || $exception instanceof RuntimeException)
+            ? $exception->getMessage()
+            : 'Không thể cập nhật đánh giá. Vui lòng thử lại sau.'
+    );
+}
     redirect('admin/reviews.php');
 }
 $search=trim((string)($_GET['q']??''));$statusFilter=(string)($_GET['status']??'');$ratingFilter=filter_var($_GET['rating']??null,FILTER_VALIDATE_INT);

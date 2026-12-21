@@ -142,11 +142,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $databaseError === '') {
                     $orderCouponCode = '';
                     $couponId = 0;
                     $orderDiscountCents = 0;
-                    $sessionCouponCode = discount_normalize_code((string) ($_SESSION['checkout_coupon_code'] ?? ''));
+                    $storedCouponCode = discount_normalize_code((string) ($_SESSION['checkout_coupon_code'] ?? ''));
+                    $sessionCouponCode = $couponInput !== '' ? $couponInput : $storedCouponCode;
                     if ($sessionCouponCode !== '') {
                         $lockedQuote = discount_quote($pdo, $sessionCouponCode, $totalCents, true);
                         if (!$lockedQuote['valid']) {
-                            throw new RuntimeException('Mã giảm giá không còn sử dụng được: ' . $lockedQuote['message'] . ' Vui lòng áp dụng lại hoặc gỡ mã.');
+                            $couponErrorPrefix = ($couponInput !== '' && $couponInput !== $storedCouponCode)
+                                ? 'Mã giảm giá "' . $sessionCouponCode . '" chưa thể áp dụng: '
+                                : 'Mã giảm giá không còn sử dụng được: ';
+                            throw new RuntimeException($couponErrorPrefix . $lockedQuote['message'] . ' Vui lòng kiểm tra lại hoặc xóa mã khỏi ô nhập.');
                         }
                         $orderCouponCode = $lockedQuote['code'];
                         $couponId = (int) $lockedQuote['coupon']['id'];
@@ -230,7 +234,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $databaseError === '') {
                     $pdo->commit();
                     unset($_SESSION['checkout_coupon_code']);
 
-                    set_flash('success', 'Đặt hàng thành công! Mã đơn hàng của bạn là ' . $orderCode . '.');
+                    $couponNotice = $orderCouponCode !== ''
+                        ? ' Đã áp dụng mã ' . $orderCouponCode . ' (giảm ' . format_vnd($orderDiscountCents / 100) . ').'
+                        : '';
+                    set_flash('success', 'Đặt hàng thành công! Mã đơn hàng của bạn là ' . $orderCode . '.' . $couponNotice);
                     redirect('order-detail.php?id=' . $orderId . '&placed=1');
                 } catch (Throwable $exception) {
                     if ($pdo->inTransaction()) {
@@ -339,9 +346,9 @@ $finalTotalCents = max(0, $subtotalCents - $discountCents);
             </div>
             <div class="summary-line"><span>Tạm tính</span><strong><?= e(format_vnd($subtotalCents / 100)) ?></strong></div>
             <?php if ($appliedCouponCode !== '' && $discountCents > 0): ?><div class="summary-line summary-discount"><span>Giảm giá (<?= e($appliedCouponCode) ?>)</span><strong>−<?= e(format_vnd($discountCents / 100)) ?></strong></div><?php endif; ?>
-            <div class="summary-line"><span>Phí giao hàng</span><strong>Chưa tính</strong></div>
+            <div class="summary-line"><span>Phí giao hàng</span><strong class="summary-free">Miễn phí</strong></div>
             <div class="summary-total"><span>Tổng thanh toán</span><strong><?= e(format_vnd($finalTotalCents / 100)) ?></strong></div>
-            <p class="summary-hint"><i class="bi bi-info-circle"></i> Phí vận chuyển chưa được tích hợp trong phiên bản đồ án này.</p>
+            <p class="summary-hint"><i class="bi bi-truck"></i> Miễn phí giao hàng cho mọi đơn đặt món tại FoodieAI.</p>
             <button class="btn btn-foodie btn-foodie-lg w-100" type="submit" name="checkout_action" value="place_order" <?= $databaseError !== '' || !$itemsAvailable ? 'disabled' : '' ?>>Xác nhận đặt hàng <i class="bi bi-check2-circle ms-2"></i></button>
             <p class="checkout-terms">Bằng việc đặt hàng, bạn xác nhận thông tin nhận hàng là chính xác.</p>
         </aside>

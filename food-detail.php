@@ -64,7 +64,7 @@ $activePage = 'menu';
         <div class="breadcrumb-line detail-breadcrumb"><a href="<?= e(url()) ?>">Trang chủ</a><i class="bi bi-chevron-right"></i><a href="<?= e(url('menu.php')) ?>">Thực đơn</a><i class="bi bi-chevron-right"></i><span><?= $food ? e($food['name']) : 'Chi tiết món ăn' ?></span></div>
 
         <?php if (!$databaseReady): ?>
-            <div class="database-alert"><i class="bi bi-info-circle-fill"></i><div><strong>Chưa tải được dữ liệu món ăn</strong><span><?= e($databaseNotice) ?></span></div><a href="<?= e(url('test_connection.php')) ?>">Kiểm tra</a></div>
+            <div class="database-alert"><i class="bi bi-info-circle-fill"></i><div><strong>Chưa tải được dữ liệu món ăn</strong><span><?= e($databaseNotice) ?></span></div><?php if (APP_ENV === 'local' && APP_DEBUG): ?><a href="<?= e(url('test_connection.php')) ?>">Kiểm tra</a><?php endif; ?></div>
         <?php elseif ($food === null): ?>
             <div class="empty-state detail-not-found"><div class="empty-state-icon">🍽️</div><h1>Không tìm thấy món ăn</h1><p>Món ăn có thể đã bị ẩn hoặc đường dẫn không còn tồn tại.</p><a class="btn btn-foodie" href="<?= e(url('menu.php')) ?>">Quay lại thực đơn</a></div>
         <?php else: ?>
